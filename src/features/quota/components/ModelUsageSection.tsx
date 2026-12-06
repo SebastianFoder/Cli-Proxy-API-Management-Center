@@ -112,6 +112,7 @@ export function ModelUsageSection() {
                 <Select
                   ariaLabelledBy="model-usage-group"
                   fullWidth={false}
+                  dropdownMinWidth={190}
                   size="sm"
                   value={byEffort ? 'effort' : 'model'}
                   onChange={(value) => setByEffort(value === 'effort')}
@@ -126,6 +127,7 @@ export function ModelUsageSection() {
                 <Select
                   ariaLabelledBy="model-usage-sort"
                   fullWidth={false}
+                  dropdownMinWidth={160}
                   size="sm"
                   value={sortBy}
                   onChange={(value) => setSortBy(value as ModelUsageSort)}
