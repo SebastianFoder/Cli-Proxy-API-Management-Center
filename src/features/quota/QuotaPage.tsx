@@ -25,6 +25,7 @@ import { useRevealGroup } from '@/hooks/motion';
 import { useAuthStore, useQuotaStore, useThemeStore } from '@/stores';
 import type { AuthFileItem, ResolvedTheme } from '@/types';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
+import { isPaidXaiAuthFile } from '@/utils/quota';
 import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
 import { ModelUsageSection } from './components/ModelUsageSection';
 import { QuotaHeader } from './components/QuotaHeader';
@@ -342,17 +343,20 @@ export function QuotaPage() {
 
   const canUseActions = !disableControls && !loading && filesGeneration === sessionGeneration;
   const trendEntries = useMemo(
-    () => filterEntriesByTab(entries, tab).filter((entry) => supportsQuotaHistory(entry.type)),
-    [entries, tab]
+    () => entries.filter(({ type, file }) =>
+      supportsQuotaHistory(type) && (type !== 'xai' || !isPaidXaiAuthFile(file))
+    ),
+    [entries]
   );
-  const sampleTrends = useCallback(() => {
+  const sampleTrends = useCallback((targets: QuotaFileEntry[]) => {
     if (!canUseActions) return;
     void loadQuota(
-      trendEntries.filter(({ type, file }) =>
+      targets.filter(({ type, file }) =>
         getQuotaMap(QUOTA_ADAPTERS[type])[getQuotaCacheKey(file)]?.status !== 'loading'
-      )
+      ),
+      'snapshot'
     );
-  }, [canUseActions, loadQuota, trendEntries]);
+  }, [canUseActions, loadQuota]);
 
   /* ---------- 首屏卡片一次性级联入场 ----------
    * 首批数据渲染后立即翻转 cardsAnimated；已挂载的卡片在挂载时捕获过自己的
@@ -430,6 +434,7 @@ export function QuotaPage() {
               key={sessionGeneration}
               apiBase={apiBase}
               entries={filesGeneration === sessionGeneration ? trendEntries : []}
+              tab={tab}
               theme={resolvedTheme}
               sampling={!canUseActions || batchLoading}
               onSample={sampleTrends}

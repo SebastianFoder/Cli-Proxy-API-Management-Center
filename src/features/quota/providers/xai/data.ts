@@ -201,7 +201,11 @@ const withSubscriptionPlan = (
   return { ...summary, planLabel: plan.label, planTier: plan.tier };
 };
 
-const fetchXaiQuota = async (file: AuthFileItem, t: TFunction): Promise<XaiBillingSummary> => {
+const fetchXaiQuota = async (
+  file: AuthFileItem,
+  t: TFunction,
+  allowPaidHealth = true
+): Promise<XaiBillingSummary> => {
   const rawAuthIndex = file['auth_index'] ?? file.authIndex;
   const authIndex = normalizeAuthIndex(rawAuthIndex);
   if (!authIndex) {
@@ -209,6 +213,7 @@ const fetchXaiQuota = async (file: AuthFileItem, t: TFunction): Promise<XaiBilli
   }
 
   if (isPaidXaiAuthFile(file)) {
+    if (!allowPaidHealth) throw new Error(t('xai_quota.empty_data'));
     return requestXaiPaidHealth(authIndex);
   }
 
@@ -227,6 +232,7 @@ const fetchXaiQuota = async (file: AuthFileItem, t: TFunction): Promise<XaiBilli
       ? weeklyResult.reason
       : new Error(t('xai_quota.empty_data'));
 
+  if (!allowPaidHealth) throw billingError;
   try {
     return await requestXaiPaidHealth(authIndex);
   } catch {
@@ -240,6 +246,7 @@ export const XAI_CONFIG: QuotaProviderData<XaiQuotaState, XaiBillingSummary> = {
   i18nPrefix: 'xai_quota',
   filterFn: (file) => isXaiFile(file) && !isDisabledAuthFile(file),
   fetchQuota: fetchXaiQuota,
+  fetchQuotaSnapshot: (file, t) => fetchXaiQuota(file, t, false),
   enrichQuota: async (file, summary) => {
     const authIndex = normalizeAuthIndex(file['auth_index'] ?? file.authIndex);
     if (!authIndex) return summary;

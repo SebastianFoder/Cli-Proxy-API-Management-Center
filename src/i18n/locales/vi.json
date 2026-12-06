@@ -1651,8 +1651,6 @@
   "quota_trends": {
     "title": "Xu hướng hạn mức",
     "sample": "Làm mới số liệu",
-    "track": "Theo dõi khi mở",
-    "stop_tracking": "Dừng theo dõi",
     "remaining": "Còn lại",
     "drain": "Tốc độ tiêu hao",
     "burn_window": "Khoảng đo tiêu hao",
@@ -1670,11 +1668,11 @@
     "last_reading": "Lần đo gần nhất {{time}}",
     "empty_at": "Dự kiến hết vào {{time}}",
     "chart_access": "Biểu đồ hạn mức. Dùng phím mũi tên trái và phải để xem số liệu.",
-    "no_readings": "Làm mới số liệu để bắt đầu ghi lịch sử hạn mức.",
+    "no_readings": "Đang chờ bản ghi hạn mức đầu tiên.",
     "no_credentials": "Không có thông tin xác thực nào trong chế độ xem này báo hạn mức được hỗ trợ.",
     "insufficient": "Cần ít nhất hai lần đo gần đây trong cùng chu kỳ hạn mức để dự báo.",
-    "history_note": "Trình duyệt này lưu số liệu trong bảy ngày. Mỗi thông tin xác thực đóng góp tối đa 100%.",
     "tracking_note": "Lấy mẫu mỗi 15 phút khi trang hiển thị. Trình duyệt này lưu số liệu trong bảy ngày.",
+    "server_tracking_note": "Proxy ghi lại hạn mức Claude và Codex OAuth mỗi 15 phút, kể cả khi trang đóng. Các hạn mức được hỗ trợ khác cập nhật khi trang hiển thị.",
     "forecast_note": "Đường đứt nét là dự báo theo mức tiêu hao đã đo và các lần đặt lại sắp tới được báo cáo."
   },
   "quota_management": {

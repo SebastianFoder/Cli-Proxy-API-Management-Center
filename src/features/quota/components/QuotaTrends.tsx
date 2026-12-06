@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -13,14 +14,19 @@ import { Select } from '@/components/ui/Select';
 import { getAuthFileIcon, getTypeColor, getTypeLabel } from '@/features/authFiles/constants';
 import { useNow } from '@/hooks/useNow';
 import type { ResolvedTheme } from '@/types';
+import { normalizeAuthIndex } from '@/utils/authIndex';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
-import type { QuotaFileEntry } from '../logic';
+import { DAY_MS, MINUTE_MS } from '@/utils/time/durations';
+import type { QuotaTabId } from '../constants';
+import { useServerQuotaHistory } from '../hooks/useServerQuotaHistory';
+import { filterEntriesByTab, type QuotaFileEntry } from '../logic';
 import {
   EMPTY_QUOTA_HISTORY,
   QUOTA_HISTORY_MS,
-  SAMPLE_INTERVAL_MS,
+  combineQuotaSeries,
   getQuotaHistory,
   quotaHistoryId,
+  quotaSampleDue,
   subscribeQuotaHistory,
   type QuotaSeries,
 } from '../quotaHistory';
@@ -31,12 +37,13 @@ import styles from './QuotaTrends.module.scss';
 type Props = {
   apiBase: string;
   entries: QuotaFileEntry[];
+  tab: QuotaTabId;
   theme: ResolvedTheme;
   sampling: boolean;
-  onSample: () => void;
+  onSample: (targets: QuotaFileEntry[]) => void;
 };
 
-const serverHistory = () => EMPTY_QUOTA_HISTORY;
+const emptyHistory = () => EMPTY_QUOTA_HISTORY;
 const MAX_SAMPLES_AGE_HOURS = [1, 3, 6] as const;
 
 /** "1 × 20x · 2 × 5x": how many credentials of each plan size the overall figure weighs. */
@@ -49,19 +56,30 @@ function planMix(series: QuotaSeries[], format: Intl.NumberFormat) {
     .join(' · ');
 }
 
-export function QuotaTrends({ apiBase, entries, theme, sampling, onSample }: Props) {
+const credentialIndex = ({ file }: QuotaFileEntry) =>
+  normalizeAuthIndex(file.authIndex ?? file.auth_index) ?? '';
+
+export function QuotaTrends({ apiBase, entries, tab, theme, sampling, onSample }: Props) {
   const { t, i18n } = useTranslation();
   const [mode, setMode] = useState<'remaining' | 'drain'>('remaining');
   const [lookback, setLookback] = useState<BurnWindow>(6);
   const [multiplier, setMultiplier] = useState('1');
-  const [tracking, setTracking] = useState(false);
   const snapshot = useCallback(() => getQuotaHistory(apiBase), [apiBase]);
-  const history = useSyncExternalStore(subscribeQuotaHistory, snapshot, serverHistory);
+  const history = useSyncExternalStore(subscribeQuotaHistory, snapshot, emptyHistory);
+  const server = useServerQuotaHistory(apiBase);
+  const viewEntries = useMemo(() => filterEntriesByTab(entries, tab), [entries, tab]);
+  const lastAttempts = useRef(new Map<string, number>());
   const now = useNow();
   const groups = useMemo(() => {
     const result = new Map<string, QuotaSeries[]>();
-    entries.forEach(({ type, file }) => {
-      const series = history[quotaHistoryId(type, getQuotaCacheKey(file))];
+    viewEntries.forEach((entry) => {
+      const { type, file } = entry;
+      const local = history[quotaHistoryId(type, getQuotaCacheKey(file))];
+      const persisted = server?.history[credentialIndex(entry)];
+      const series = combineQuotaSeries(
+        local,
+        persisted?.provider === type ? persisted : undefined
+      );
       const last = series?.samples[series.samples.length - 1];
       if (!last || !series || last[0] < now - QUOTA_HISTORY_MS) return;
       const key = `${series.provider}:${series.periodHours}`;
@@ -70,20 +88,49 @@ export function QuotaTrends({ apiBase, entries, theme, sampling, onSample }: Pro
       else result.set(key, [series]);
     });
     return [...result.entries()];
-  }, [entries, history, now]);
+  }, [history, now, server, viewEntries]);
 
   useEffect(() => {
-    if (!tracking || entries.length === 0) return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') onSample();
-    }, SAMPLE_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [entries.length, onSample, tracking]);
+    if (!server || sampling || !entries.length) return;
+    const tracked = new Set(server.tracked);
+    const sampleDueCredentials = () => {
+      if (document.visibilityState !== 'visible') return;
+      const at = Date.now();
+      const current = getQuotaHistory(apiBase);
+      const due = entries.filter((entry) => {
+        const serverTracked = tracked.has(credentialIndex(entry));
+        const id = quotaHistoryId(entry.type, getQuotaCacheKey(entry.file));
+        const local = current[id];
+        const points = local?.samples;
+        // Server readings supply quota values. Refresh the browser's plan metadata daily.
+        const last =
+          serverTracked && local?.weight === undefined
+            ? undefined
+            : points?.[points.length - 1]?.[0];
+        if (
+          !quotaSampleDue(
+            at,
+            last,
+            lastAttempts.current.get(id),
+            serverTracked ? DAY_MS : undefined
+          )
+        ) {
+          return false;
+        }
+        lastAttempts.current.set(id, at);
+        return true;
+      });
+      if (due.length) onSample(due);
+    };
+    sampleDueCredentials();
+    const timer = window.setInterval(sampleDueCredentials, MINUTE_MS);
+    document.addEventListener('visibilitychange', sampleDueCredentials);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', sampleDueCredentials);
+    };
+  }, [apiBase, entries, onSample, sampling, server]);
 
-  const toggleTracking = () => {
-    setTracking(!tracking);
-    if (!tracking) onSample();
-  };
   const format = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
   const viewDrain = mode === 'drain';
   return (
@@ -94,19 +141,10 @@ export function QuotaTrends({ apiBase, entries, theme, sampling, onSample }: Pro
           <Button
             size="sm"
             variant="secondary"
-            onClick={onSample}
-            disabled={sampling || !entries.length}
+            onClick={() => onSample(viewEntries)}
+            disabled={sampling || !viewEntries.length}
           >
-            {t(sampling && entries.length ? 'common.loading' : 'quota_trends.sample')}
-          </Button>
-          <Button
-            size="sm"
-            variant={tracking ? 'primary' : 'secondary'}
-            aria-pressed={tracking}
-            onClick={toggleTracking}
-            disabled={!tracking && (sampling || !entries.length)}
-          >
-            {t(tracking ? 'quota_trends.stop_tracking' : 'quota_trends.track')}
+            {t(sampling && viewEntries.length ? 'common.loading' : 'quota_trends.sample')}
           </Button>
         </div>
       </header>
@@ -161,7 +199,7 @@ export function QuotaTrends({ apiBase, entries, theme, sampling, onSample }: Pro
       )}
       {!groups.length && (
         <p className={styles.empty} role="status">
-          {t(entries.length ? 'quota_trends.no_readings' : 'quota_trends.no_credentials')}
+          {t(viewEntries.length ? 'quota_trends.no_readings' : 'quota_trends.no_credentials')}
         </p>
       )}
       {groups.map(([id, series]) => {
@@ -249,7 +287,7 @@ export function QuotaTrends({ apiBase, entries, theme, sampling, onSample }: Pro
         );
       })}
       <p className={styles.note}>
-        {t(tracking ? 'quota_trends.tracking_note' : 'quota_trends.history_note')}
+        {t(server?.enabled ? 'quota_trends.server_tracking_note' : 'quota_trends.tracking_note')}
         {groups.length > 0 && ` ${t('quota_trends.forecast_note')}`}
       </p>
     </section>

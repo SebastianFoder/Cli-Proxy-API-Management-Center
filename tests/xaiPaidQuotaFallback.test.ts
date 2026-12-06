@@ -174,4 +174,25 @@ describe('xAI paid OAuth quota fallback', () => {
       XAI_CONFIG.fetchQuota({ name: 'invalid.json', type: 'xai', auth_index: 'xai:5' }, t)
     ).rejects.toMatchObject({ status: 403 });
   });
+
+  test('automatic snapshots never run a paid inference fallback', async () => {
+    apiCallApi.request = async (payload) => {
+      requests.push(payload);
+      return result(403, { error: 'Access denied' });
+    };
+    const snapshot = XAI_CONFIG.fetchQuotaSnapshot!;
+    await expect(
+      snapshot({ name: 'unknown.json', type: 'xai', auth_index: 'xai:4' }, t)
+    ).rejects.toMatchObject({ status: 403 });
+    await expect(
+      snapshot(
+        { name: 'paid.json', type: 'xai', auth_index: 'xai:5', using_api: true, prefix: 'paid' },
+        t
+      )
+    ).rejects.toThrow();
+    expect(requests.map(({ method, url }) => [method, url])).toEqual([
+      ['GET', XAI_BILLING_WEEKLY_URL],
+      ['GET', XAI_BILLING_MONTHLY_URL],
+    ]);
+  });
 });

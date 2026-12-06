@@ -1699,8 +1699,6 @@
   "quota_trends": {
     "title": "額度趨勢",
     "sample": "重新整理讀數",
-    "track": "開啟時追蹤",
-    "stop_tracking": "停止追蹤",
     "remaining": "剩餘額度",
     "drain": "消耗速率",
     "burn_window": "消耗時段",
@@ -1718,11 +1716,11 @@
     "last_reading": "最近讀數 {{time}}",
     "empty_at": "預計於 {{time}} 用盡",
     "chart_access": "額度圖表。使用左右方向鍵查看讀數。",
-    "no_readings": "重新整理讀數以開始記錄額度歷程。",
+    "no_readings": "正在等待第一份額度快照。",
     "no_credentials": "此檢視中的憑證均未回報支援的額度。",
     "insufficient": "預測需要同一額度週期中的至少兩個近期讀數。",
-    "history_note": "此瀏覽器保留七天的額度讀數。每個憑證最多貢獻 100%。",
     "tracking_note": "此頁面可見時每 15 分鐘取樣一次。此瀏覽器保留七天的讀數。",
+    "server_tracking_note": "代理每 15 分鐘記錄 Claude 和 Codex OAuth 額度快照，即使此頁面已關閉。其他受支援的額度在此頁面可見時更新。",
     "forecast_note": "虛線根據實測消耗與已回報的下次重設時間估算。"
   },
   "quota_management": {

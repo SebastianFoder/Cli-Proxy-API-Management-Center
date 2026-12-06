@@ -1,9 +1,12 @@
 import { expect, test } from 'bun:test';
 import { projectRemaining, quotaTrend } from '@/features/quota/quotaForecast';
 import {
+  SAMPLE_INTERVAL_MS,
+  combineQuotaSeries,
   drainRate,
   mergeQuotaReadings,
   quotaReading,
+  quotaSampleDue,
   type QuotaReading,
   type QuotaSeries,
 } from '@/features/quota/quotaHistory';
@@ -11,6 +14,39 @@ import { DAY_MS, HOUR_MS, MINUTE_MS } from '@/utils/time/durations';
 import type { ClaudeQuotaState } from '@/types';
 
 const now = Date.UTC(2026, 11, 6, 12);
+
+test('samples automatically when due and backs off after a failed attempt', () => {
+  expect(quotaSampleDue(now)).toBe(true);
+  expect(quotaSampleDue(now, now - SAMPLE_INTERVAL_MS)).toBe(true);
+  expect(quotaSampleDue(now, now - SAMPLE_INTERVAL_MS + 1)).toBe(false);
+  expect(quotaSampleDue(now, now - HOUR_MS, now - MINUTE_MS)).toBe(false);
+  expect(quotaSampleDue(now, now - HOUR_MS, undefined, DAY_MS)).toBe(false);
+});
+
+test('keeps the existing browser history when adding compatible server snapshots', () => {
+  const local: QuotaSeries = {
+    provider: 'claude',
+    periodHours: 168,
+    weight: 10,
+    samples: [
+      [now - HOUR_MS, 80, null],
+      [now - MINUTE_MS, 70, null],
+    ],
+  };
+  const server: QuotaSeries = {
+    provider: 'claude',
+    periodHours: 168,
+    samples: [
+      [now - 15 * MINUTE_MS, 72, null],
+      [now, 68, null],
+    ],
+  };
+  expect(combineQuotaSeries(local, server)?.samples.map((sample) => sample[1])).toEqual([
+    80, 72, 70, 68,
+  ]);
+  expect(combineQuotaSeries(local, { ...server, periodHours: 5 })?.periodHours).toBe(5);
+  expect(combineQuotaSeries(local, server)?.weight).toBe(10);
+});
 
 test('reads the Claude account window even when a full quota has no reset and a model window does', () => {
   const quota: ClaudeQuotaState = {
@@ -47,6 +83,7 @@ test('coalesces repeated readings in a bucket and prunes expired points without 
     id: 'a',
     provider: 'claude',
     periodHours: 168,
+    weight: 5,
     sample: [now, 70, null],
   };
   const prior = mergeQuotaReadings(

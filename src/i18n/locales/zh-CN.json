@@ -1699,8 +1699,6 @@
   "quota_trends": {
     "title": "额度趋势",
     "sample": "刷新读数",
-    "track": "打开时跟踪",
-    "stop_tracking": "停止跟踪",
     "remaining": "剩余额度",
     "drain": "消耗速率",
     "burn_window": "消耗时间段",
@@ -1718,11 +1716,11 @@
     "last_reading": "最近读数 {{time}}",
     "empty_at": "预计于 {{time}} 用尽",
     "chart_access": "额度图表。使用左右方向键查看读数。",
-    "no_readings": "刷新读数以开始记录额度历史。",
+    "no_readings": "正在等待第一份额度快照。",
     "no_credentials": "此视图中的凭证均未报告支持的额度。",
     "insufficient": "预测需要同一额度窗口中的至少两个近期读数。",
-    "history_note": "此浏览器保留七天的额度读数。每个凭证最多贡献 100%。",
     "tracking_note": "此页面可见时每 15 分钟采样一次。此浏览器保留七天的读数。",
+    "server_tracking_note": "代理每 15 分钟记录 Claude 和 Codex OAuth 额度快照，页面关闭时也会继续。其他受支持的额度在此页面可见时更新。",
     "forecast_note": "虚线根据实测消耗和已报告的下次重置时间估算。"
   },
   "quota_management": {

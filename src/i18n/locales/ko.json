@@ -1706,8 +1706,6 @@
   "quota_trends": {
     "title": "할당량 추이",
     "sample": "측정값 새로고침",
-    "track": "열려 있는 동안 추적",
-    "stop_tracking": "추적 중지",
     "remaining": "남은 할당량",
     "drain": "소진 속도",
     "burn_window": "소진 측정 기간",
@@ -1725,11 +1723,11 @@
     "last_reading": "최근 측정 {{time}}",
     "empty_at": "{{time}} 소진 예상",
     "chart_access": "할당량 차트입니다. 좌우 화살표 키로 측정값을 확인하세요.",
-    "no_readings": "할당량 기록을 시작하려면 측정값을 새로고침하세요.",
+    "no_readings": "첫 할당량 스냅샷을 기다리는 중입니다.",
     "no_credentials": "이 화면에 지원되는 할당량을 제공하는 자격 증명이 없습니다.",
     "insufficient": "예측하려면 같은 할당량 구간의 최근 측정값이 두 개 이상 필요합니다.",
-    "history_note": "이 브라우저는 7일간의 할당량 측정값을 보관합니다. 각 자격 증명은 최대 100%를 차지합니다.",
     "tracking_note": "이 페이지가 보이는 동안 15분마다 측정합니다. 이 브라우저는 측정값을 7일간 보관합니다.",
+    "server_tracking_note": "이 페이지가 닫혀 있어도 프록시가 Claude와 Codex OAuth 할당량을 15분마다 기록합니다. 다른 지원 할당량은 페이지가 표시되는 동안 갱신됩니다.",
     "forecast_note": "점선은 측정된 소진율과 보고된 다음 재설정을 바탕으로 한 예측입니다."
   },
   "quota_management": {

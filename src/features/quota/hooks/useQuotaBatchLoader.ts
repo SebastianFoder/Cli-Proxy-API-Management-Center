@@ -22,7 +22,9 @@ import type { QuotaProviderType } from '../providers/types';
 type BatchFetchResult = {
   name: string;
   cacheKey: string;
-} & ({ status: 'success'; data: unknown; at: number } | { status: 'error'; errorState: QuotaCardState });
+} & (
+  { status: 'success'; data: unknown; at: number } | { status: 'error'; errorState: QuotaCardState }
+);
 
 export function useQuotaBatchLoader() {
   const { t } = useTranslation();
@@ -31,7 +33,7 @@ export function useQuotaBatchLoader() {
   const requestIdRef = useRef(0);
 
   const loadQuota = useCallback(
-    async (targets: QuotaFileEntry[]) => {
+    async (targets: QuotaFileEntry[], mode?: 'snapshot') => {
       if (loadingRef.current) return;
       if (targets.length === 0) return;
       loadingRef.current = true;
@@ -51,22 +53,27 @@ export function useQuotaBatchLoader() {
           Array.from(groups.entries()).map(async ([type, entries]) => {
             const adapter = QUOTA_ADAPTERS[type];
             const setQuota = getQuotaSetter(adapter);
+            const snapshot = mode === 'snapshot';
+            const fetchQuota = snapshot
+              ? (adapter.fetchQuotaSnapshot ?? adapter.fetchQuota)
+              : adapter.fetchQuota;
 
-            commitIfQuotaCacheCurrent(cacheGeneration, () => {
-              setQuota((prev) => {
-                const nextState = { ...prev };
-                entries.forEach(({ file }) => {
-                  nextState[getQuotaCacheKey(file)] = adapter.buildLoadingState();
+            if (!snapshot)
+              commitIfQuotaCacheCurrent(cacheGeneration, () => {
+                setQuota((prev) => {
+                  const nextState = { ...prev };
+                  entries.forEach(({ file }) => {
+                    nextState[getQuotaCacheKey(file)] = adapter.buildLoadingState();
+                  });
+                  return nextState;
                 });
-                return nextState;
               });
-            });
 
             const results = await Promise.all(
               entries.map(async ({ file }): Promise<BatchFetchResult> => {
                 const cacheKey = getQuotaCacheKey(file);
                 try {
-                  const data = await adapter.fetchQuota(file, t);
+                  const data = await fetchQuota(file, t);
                   return { name: file.name, cacheKey, status: 'success', data, at: Date.now() };
                 } catch (err: unknown) {
                   const message = err instanceof Error ? err.message : t('common.unknown_error');
@@ -86,6 +93,7 @@ export function useQuotaBatchLoader() {
             setQuota((prev) => {
               const nextState = { ...prev };
               results.forEach((result) => {
+                if (snapshot && result.status === 'error') return;
                 commitIfQuotaCacheCurrent(
                   cacheGeneration,
                   () => {
@@ -105,7 +113,9 @@ export function useQuotaBatchLoader() {
               const state = committedStates.get(result.cacheKey);
               if (result.status === 'success' && state) {
                 readings.push(quotaReading(type, result.cacheKey, state, result.at));
-                void enrichQuotaInBackground(adapter, entries[index].file, result.data, state, t);
+                if (!snapshot) {
+                  void enrichQuotaInBackground(adapter, entries[index].file, result.data, state, t);
+                }
               }
             });
             recordQuotaHistory(useAuthStore.getState().apiBase, readings);

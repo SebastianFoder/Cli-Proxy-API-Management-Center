@@ -43,6 +43,31 @@ export interface QuotaSeries {
 export type QuotaHistory = Record<string, QuotaSeries>;
 export const EMPTY_QUOTA_HISTORY: QuotaHistory = {};
 
+export function quotaSampleDue(
+  now: number,
+  lastReading?: number,
+  lastAttempt?: number,
+  interval = SAMPLE_INTERVAL_MS
+) {
+  const recent = Math.max(lastReading ?? -Infinity, lastAttempt ?? -Infinity);
+  return now - recent >= interval;
+}
+
+export function combineQuotaSeries(local?: QuotaSeries, server?: QuotaSeries) {
+  if (!local || !server) return local ?? server;
+  if (local.provider !== server.provider) return server;
+  const weighted = { ...server, weight: server.weight ?? local.weight };
+  if (local.periodHours !== server.periodHours) {
+    return local.samples[local.samples.length - 1][0] > server.samples[server.samples.length - 1][0]
+      ? local
+      : weighted;
+  }
+  const bySlot = new Map<number, QuotaSample>();
+  const ordered = [...local.samples, ...server.samples].sort(([a], [b]) => a - b);
+  for (const sample of ordered) bySlot.set(Math.floor(sample[0] / SAMPLE_BUCKET_MS), sample);
+  return { ...weighted, samples: [...bySlot.values()] };
+}
+
 const digest = (value: string) => bytesToHex(sha256(utf8ToBytes(value)).slice(0, 16));
 export const quotaHistoryId = (provider: QuotaProviderType, cacheKey: string) =>
   digest(JSON.stringify([provider, cacheKey]));
@@ -150,8 +175,7 @@ function readStorage(key: string): QuotaHistory | undefined {
           supportsQuotaHistory(series.provider) &&
           (series.periodHours === null ||
             (Number.isFinite(series.periodHours) && series.periodHours > 0)) &&
-          (series.weight === undefined ||
-            (Number.isFinite(series.weight) && series.weight > 0)) &&
+          (series.weight === undefined || (Number.isFinite(series.weight) && series.weight > 0)) &&
           Array.isArray(series.samples) &&
           series.samples.every(isSample)
       )

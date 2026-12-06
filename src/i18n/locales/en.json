@@ -1706,8 +1706,6 @@
   "quota_trends": {
     "title": "Quota trends",
     "sample": "Refresh readings",
-    "track": "Track while open",
-    "stop_tracking": "Stop tracking",
     "remaining": "Remaining",
     "drain": "Drain rate",
     "burn_window": "Burn window",
@@ -1725,11 +1723,11 @@
     "last_reading": "Last reading {{time}}",
     "empty_at": "Projected empty {{time}}",
     "chart_access": "Quota chart. Use the left and right arrow keys to inspect readings.",
-    "no_readings": "Refresh readings to start recording quota history.",
+    "no_readings": "Waiting for the first quota snapshot.",
     "no_credentials": "No credentials in this view report a supported quota.",
     "insufficient": "The forecast needs two or more recent readings in the same quota window.",
-    "history_note": "This browser keeps seven days of quota readings. Each credential counts by its plan size (a 10x plan weighs twice a 5x plan).",
     "tracking_note": "Sampling every 15 minutes while this page is visible. This browser keeps seven days of readings.",
+    "server_tracking_note": "The proxy snapshots Claude and Codex OAuth quotas every 15 minutes, even with this page closed. Other supported quotas update while this page is visible.",
     "forecast_note": "The dashed line is an estimate based on measured drain and the next reported resets."
   },
   "quota_management": {
