@@ -1718,7 +1718,7 @@
     "hours_window": "{{value}}-hour window",
     "rate_unit": "{{value}} pp/h",
     "credentials": "{{value}} credentials",
-    "of_capacity": "of {{value}}%",
+    "overall_left": "left overall, weighted by plan",
     "observed": "Observed",
     "predicted": "Projected",
     "latest": "Latest",
@@ -1728,7 +1728,7 @@
     "no_readings": "Refresh readings to start recording quota history.",
     "no_credentials": "No credentials in this view report a supported quota.",
     "insufficient": "The forecast needs two or more recent readings in the same quota window.",
-    "history_note": "This browser keeps seven days of quota readings. Each credential contributes up to 100%.",
+    "history_note": "This browser keeps seven days of quota readings. Each credential counts by its plan size (a 20x plan weighs four times a 5x plan).",
     "tracking_note": "Sampling every 15 minutes while this page is visible. This browser keeps seven days of readings.",
     "forecast_note": "The dashed line is an estimate based on measured drain and the next reported resets."
   },

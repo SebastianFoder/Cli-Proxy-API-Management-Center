@@ -3,6 +3,7 @@ import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import { optionalLocalStorage } from '@/services/storage/optionalLocalStorage';
 import type { ClaudeQuotaState, CodexQuotaState, CopilotQuotaState } from '@/types';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from '@/utils/time/durations';
+import { planWeight } from './planWeight';
 import { buildTimelineLane } from './quotaTimelineModel';
 import type { QuotaCardState } from './providers';
 import type { QuotaProviderType } from './providers/types';
@@ -28,11 +29,15 @@ export interface QuotaReading {
   id: string;
   provider: QuotaProviderType;
   periodHours: number | null;
+  /** Plan size relative to the provider's base plan (see planWeight). */
+  weight: number;
   sample: QuotaSample;
 }
 export interface QuotaSeries {
   provider: QuotaProviderType;
   periodHours: number | null;
+  /** Missing in history saved before plan weights; counts as 1. */
+  weight?: number;
   samples: QuotaSample[];
 }
 export type QuotaHistory = Record<string, QuotaSeries>;
@@ -54,7 +59,9 @@ export function quotaReading(
   let remaining: number | null;
   let resetAt: number | null;
   let periodHours: number | null;
+  let planType: string | null | undefined;
   if (provider === 'claude' || provider === 'codex') {
+    planType = (quota as ClaudeQuotaState | CodexQuotaState).planType;
     // Account windows stay comparable and include full quotas with an idle reset timer.
     const { windows } = quota as ClaudeQuotaState | CodexQuotaState;
     const ids =
@@ -83,6 +90,7 @@ export function quotaReading(
     provider,
     periodHours:
       periodHours && Number.isFinite(periodHours) && periodHours > 0 ? periodHours : null,
+    weight: planWeight(provider, planType),
     sample: [
       now,
       Math.min(100, Math.max(0, remaining)),
@@ -98,7 +106,7 @@ export function mergeQuotaReadings(history: QuotaHistory, readings: QuotaReading
     const samples = series.samples.filter(([at]) => at >= cutoff && at <= now);
     if (samples.length) next[id] = { ...series, samples };
   }
-  for (const { id, provider, periodHours, sample } of readings) {
+  for (const { id, provider, periodHours, weight, sample } of readings) {
     const prior = next[id];
     if (sample[0] < cutoff || (prior && sample[0] < prior.samples[prior.samples.length - 1][0]))
       continue;
@@ -112,7 +120,7 @@ export function mergeQuotaReadings(history: QuotaHistory, readings: QuotaReading
     } else {
       samples.push(sample);
     }
-    next[id] = { provider, periodHours, samples };
+    next[id] = { provider, periodHours, weight, samples };
   }
   return next;
 }
@@ -142,6 +150,8 @@ function readStorage(key: string): QuotaHistory | undefined {
           supportsQuotaHistory(series.provider) &&
           (series.periodHours === null ||
             (Number.isFinite(series.periodHours) && series.periodHours > 0)) &&
+          (series.weight === undefined ||
+            (Number.isFinite(series.weight) && series.weight > 0)) &&
           Array.isArray(series.samples) &&
           series.samples.every(isSample)
       )

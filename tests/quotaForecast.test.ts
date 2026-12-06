@@ -130,3 +130,44 @@ test('holds the forecast until the cohort has recent readings and adjusts the pr
     quotaTrend([series, { ...series, samples: [[now, 98, null]] }], now, 3, 1).projection
   ).toEqual([]);
 });
+
+test('weighs each credential by its plan in the overall percentage left', () => {
+  const series: QuotaSeries[] = [
+    { provider: 'claude', periodHours: 168, weight: 20, samples: [[now, 100, null]] },
+    { provider: 'claude', periodHours: 168, weight: 5, samples: [[now, 0, null]] },
+  ];
+  const model = quotaTrend(series, now, 6, 1);
+  expect(model.capacity).toBe(100);
+  expect(model.current).toBe(80);
+});
+
+test('counts history saved before plan weights as weight 1', () => {
+  const series: QuotaSeries[] = [
+    { provider: 'claude', periodHours: 168, samples: [[now, 50, null]] },
+    { provider: 'claude', periodHours: 168, samples: [[now, 100, null]] },
+  ];
+  expect(quotaTrend(series, now, 6, 1).current).toBe(75);
+});
+
+test('reads the plan weight of a Claude Max 20x credential', () => {
+  const quota: ClaudeQuotaState = {
+    status: 'success',
+    planType: 'plan_max20',
+    windows: [{ id: 'seven-day', label: '', usedPercent: 40, resetLabel: '' }],
+  };
+  expect(quotaReading('claude', 'file.json', quota, now)?.weight).toBe(20);
+});
+
+test('projects the weighted drain of each credential', () => {
+  const points = projectRemaining(
+    [
+      [now, 100, null],
+      [now, 100, null],
+    ],
+    [10, 0],
+    now,
+    now + 10 * HOUR_MS,
+    [3, 1]
+  );
+  expect(points.at(-1)?.value).toBe(100);
+});

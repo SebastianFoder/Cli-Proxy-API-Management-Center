@@ -1663,7 +1663,7 @@
     "hours_window": "Chu kỳ {{value}} giờ",
     "rate_unit": "{{value}} điểm %/giờ",
     "credentials": "{{value}} thông tin xác thực",
-    "of_capacity": "trên {{value}}%",
+    "overall_left": "còn lại tổng thể, theo trọng số gói",
     "observed": "Đã đo",
     "predicted": "Dự kiến",
     "latest": "Mới nhất",

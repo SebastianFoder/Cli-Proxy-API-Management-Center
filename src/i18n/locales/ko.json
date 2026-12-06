@@ -1718,7 +1718,7 @@
     "hours_window": "{{value}}시간 구간",
     "rate_unit": "시간당 {{value}}%p",
     "credentials": "자격 증명 {{value}}개",
-    "of_capacity": "전체 {{value}}%",
+    "overall_left": "전체 남음 (플랜별 가중)",
     "observed": "측정값",
     "predicted": "예측값",
     "latest": "최근",

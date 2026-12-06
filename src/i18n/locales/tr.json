@@ -1718,7 +1718,7 @@
     "hours_window": "{{value}} saatlik dönem",
     "rate_unit": "{{value}} yüzde puanı/sa.",
     "credentials": "{{value}} kimlik bilgisi",
-    "of_capacity": "/ %{{value}}",
+    "overall_left": "genel kalan, plana göre ağırlıklı",
     "observed": "Ölçülen",
     "predicted": "Tahmin",
     "latest": "Son ölçüm",

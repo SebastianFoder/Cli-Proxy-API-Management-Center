@@ -1711,7 +1711,7 @@
     "hours_window": "{{value}} 小时窗口",
     "rate_unit": "每小时 {{value}} 个百分点",
     "credentials": "{{value}} 个凭证",
-    "of_capacity": "总计 {{value}}%",
+    "overall_left": "总体剩余（按套餐加权）",
     "observed": "实测",
     "predicted": "预测",
     "latest": "最新",

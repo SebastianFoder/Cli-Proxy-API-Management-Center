@@ -1732,7 +1732,7 @@
     "hours_window": "Окно: {{value}} ч",
     "rate_unit": "{{value}} п. п./ч",
     "credentials": "Учётных данных: {{value}}",
-    "of_capacity": "из {{value}}%",
+    "overall_left": "осталось всего, с учётом тарифа",
     "observed": "Измерено",
     "predicted": "Прогноз",
     "latest": "Последнее",

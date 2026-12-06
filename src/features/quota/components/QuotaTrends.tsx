@@ -39,6 +39,16 @@ type Props = {
 const serverHistory = () => EMPTY_QUOTA_HISTORY;
 const MAX_SAMPLES_AGE_HOURS = [1, 3, 6] as const;
 
+/** "1 × 20x · 2 × 5x": how many credentials of each plan size the overall figure weighs. */
+function planMix(series: QuotaSeries[], format: Intl.NumberFormat) {
+  const counts = new Map<number, number>();
+  series.forEach(({ weight = 1 }) => counts.set(weight, (counts.get(weight) ?? 0) + 1));
+  return [...counts.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([weight, count]) => `${format.format(count)} × ${format.format(weight)}x`)
+    .join(' · ');
+}
+
 export function QuotaTrends({ apiBase, entries, theme, sampling, onSample }: Props) {
   const { t, i18n } = useTranslation();
   const [mode, setMode] = useState<'remaining' | 'drain'>('remaining');
@@ -215,9 +225,8 @@ export function QuotaTrends({ apiBase, entries, theme, sampling, onSample }: Pro
               ) : (
                 <>
                   <strong>{format.format(model.current)}%</strong>
-                  <span>
-                    {t('quota_trends.of_capacity', { value: format.format(model.capacity) })}
-                  </span>
+                  <span>{t('quota_trends.overall_left')}</span>
+                  <span>{planMix(series, format)}</span>
                 </>
               )}
             </div>

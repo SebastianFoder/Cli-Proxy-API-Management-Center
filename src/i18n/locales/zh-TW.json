@@ -1711,7 +1711,7 @@
     "hours_window": "{{value}} 小時週期",
     "rate_unit": "每小時 {{value}} 個百分點",
     "credentials": "{{value}} 個憑證",
-    "of_capacity": "總計 {{value}}%",
+    "overall_left": "整體剩餘（依方案加權）",
     "observed": "實測",
     "predicted": "預測",
     "latest": "最新",
