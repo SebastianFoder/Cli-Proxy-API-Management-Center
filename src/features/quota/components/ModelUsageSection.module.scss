@@ -1,0 +1,108 @@
+/* The proxy adds this link for older panels that render usage separately. */
+:global(body > a[href='/management/usage']) {
+  display: none;
+}
+
+.card h2 {
+  margin: 0;
+  font: inherit;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+
+  > div {
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-secondary);
+  }
+
+  dt {
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 19px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.toolbar,
+.toolbar > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toolbar {
+  gap: 8px 16px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.since,
+.note,
+.table small {
+  color: var(--text-secondary);
+}
+
+.since {
+  margin-inline-start: auto;
+}
+
+.note {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+
+.tableFrame {
+  overflow: auto;
+  max-height: 28rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  th:first-child {
+    text-align: start;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  small {
+    display: block;
+    font-weight: 400;
+  }
+}

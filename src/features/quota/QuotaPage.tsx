@@ -26,6 +26,7 @@ import { useAuthStore, useQuotaStore, useThemeStore } from '@/stores';
 import type { AuthFileItem, ResolvedTheme } from '@/types';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
+import { ModelUsageSection } from './components/ModelUsageSection';
 import { QuotaHeader } from './components/QuotaHeader';
 import { QuotaCard } from './components/QuotaCard';
 import { QuotaTimeline } from './components/QuotaTimeline';
@@ -395,6 +396,8 @@ export function QuotaPage() {
         disableControls={disableControls}
         onRefreshPage={handleRefreshPage}
       />
+
+      {connectionStatus === 'connected' && <ModelUsageSection key={sessionGeneration} />}
 
       <section className={styles.workbench}>
         {/* 提供商导航与搜索工具栏分层，避免不同控件争夺视觉焦点。 */}

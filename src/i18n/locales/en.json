@@ -1681,6 +1681,28 @@
     "show_details": "Show details",
     "hide_details": "Hide details"
   },
+  "model_usage": {
+    "title": "Model usage",
+    "requests": "Requests",
+    "tokens": "Total tokens",
+    "cost": "API equivalent (USD)",
+    "group": "Group by",
+    "sort": "Sort by",
+    "model": "Model",
+    "model_and_effort": "Model and reasoning effort",
+    "effort": "Effort",
+    "input": "Input",
+    "cached_input": "Cached input",
+    "output": "Output",
+    "reasoning": "Reasoning",
+    "since": "Since {{date}}",
+    "unspecified": "Unspecified",
+    "unpriced": "{{requests}} unpriced",
+    "estimate_note": "Estimates use standard API token rates. Cached tokens are included in input, and reasoning tokens are included in output.",
+    "paused": "Collection is paused. Enable Usage Statistics in the Config Panel to record new requests.",
+    "empty": "No model usage recorded yet.",
+    "error": "Could not load model usage. Try refreshing."
+  },
   "quota_management": {
     "open_verification_link": "Open verification link",
     "search_label": "Search accounts",

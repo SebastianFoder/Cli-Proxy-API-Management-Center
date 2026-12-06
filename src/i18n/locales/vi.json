@@ -1626,6 +1626,28 @@
     "show_details": "Hiện chi tiết",
     "hide_details": "Ẩn chi tiết"
   },
+  "model_usage": {
+    "title": "Mức sử dụng mô hình",
+    "requests": "Yêu cầu",
+    "tokens": "Tổng số token",
+    "cost": "Chi phí API tương đương (USD)",
+    "group": "Nhóm theo",
+    "sort": "Sắp xếp theo",
+    "model": "Mô hình",
+    "model_and_effort": "Mô hình và mức suy luận",
+    "effort": "Mức suy luận",
+    "input": "Đầu vào",
+    "cached_input": "Đầu vào đã lưu đệm",
+    "output": "Đầu ra",
+    "reasoning": "Suy luận",
+    "since": "Từ {{date}}",
+    "unspecified": "Không xác định",
+    "unpriced": "{{requests}} yêu cầu chưa định giá",
+    "estimate_note": "Ước tính theo đơn giá token API tiêu chuẩn. Token lưu đệm được tính vào đầu vào, và token suy luận được tính vào đầu ra.",
+    "paused": "Đã tạm dừng thu thập. Bật thống kê sử dụng trong Bảng cấu hình để ghi lại các yêu cầu mới.",
+    "empty": "Chưa ghi nhận mức sử dụng mô hình.",
+    "error": "Không thể tải mức sử dụng mô hình. Hãy thử làm mới."
+  },
   "quota_management": {
     "open_verification_link": "Mở liên kết xác minh",
     "title": "Quản lý Quota",

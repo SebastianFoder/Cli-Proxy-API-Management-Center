@@ -1674,6 +1674,28 @@
     "show_details": "顯示詳情",
     "hide_details": "隱藏詳情"
   },
+  "model_usage": {
+    "title": "模型用量",
+    "requests": "請求數",
+    "tokens": "總權杖數",
+    "cost": "API 等效費用（美元）",
+    "group": "分組方式",
+    "sort": "排序方式",
+    "model": "模型",
+    "model_and_effort": "模型與推理強度",
+    "effort": "推理強度",
+    "input": "輸入",
+    "cached_input": "快取輸入",
+    "output": "輸出",
+    "reasoning": "推理",
+    "since": "自 {{date}} 起",
+    "unspecified": "未指定",
+    "unpriced": "{{requests}} 筆未計價",
+    "estimate_note": "估算採用標準 API 權杖費率。輸入包含快取權杖，輸出包含推理權杖。",
+    "paused": "用量收集已暫停。在設定面板啟用用量統計即可記錄新請求。",
+    "empty": "目前沒有模型用量紀錄。",
+    "error": "無法載入模型用量。請嘗試重新整理。"
+  },
   "quota_management": {
     "open_verification_link": "開啟驗證連結",
     "search_label": "搜尋帳號",

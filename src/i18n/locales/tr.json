@@ -1681,6 +1681,28 @@
     "show_details": "Ayrıntıları Göster",
     "hide_details": "Ayrıntıları Gizle"
   },
+  "model_usage": {
+    "title": "Model kullanımı",
+    "requests": "İstekler",
+    "tokens": "Toplam token",
+    "cost": "API karşılığı (USD)",
+    "group": "Gruplama ölçütü",
+    "sort": "Sıralama ölçütü",
+    "model": "Model",
+    "model_and_effort": "Model ve akıl yürütme düzeyi",
+    "effort": "Akıl yürütme düzeyi",
+    "input": "Girdi",
+    "cached_input": "Önbelleğe alınan girdi",
+    "output": "Çıktı",
+    "reasoning": "Akıl yürütme",
+    "since": "Başlangıç: {{date}}",
+    "unspecified": "Belirtilmemiş",
+    "unpriced": "{{requests}} istek fiyatlandırılmadı",
+    "estimate_note": "Tahminler standart API token tarifelerini kullanır. Girdi önbellekteki tokenları, çıktı ise akıl yürütme tokenlarını içerir.",
+    "paused": "Kayıt duraklatıldı. Yeni istekleri kaydetmek için Yapılandırma Paneli’nde kullanım istatistiklerini etkinleştirin.",
+    "empty": "Henüz model kullanımı kaydedilmedi.",
+    "error": "Model kullanımı yüklenemedi. Yenilemeyi deneyin."
+  },
   "quota_management": {
     "open_verification_link": "Doğrulama bağlantısını aç",
     "search_label": "Hesap Ara",
