@@ -530,7 +530,7 @@
     "plan_pro": "Pro",
     "plan_max": "Max",
     "plan_max5": "Max 5x",
-    "plan_max20": "Max 20x",
+    "plan_max20": "Max 10x",
     "plan_team": "Team"
   },
   "codex_quota": {
@@ -1728,7 +1728,7 @@
     "no_readings": "Refresh readings to start recording quota history.",
     "no_credentials": "No credentials in this view report a supported quota.",
     "insufficient": "The forecast needs two or more recent readings in the same quota window.",
-    "history_note": "This browser keeps seven days of quota readings. Each credential counts by its plan size (a 20x plan weighs four times a 5x plan).",
+    "history_note": "This browser keeps seven days of quota readings. Each credential counts by its plan size (a 10x plan weighs twice a 5x plan).",
     "tracking_note": "Sampling every 15 minutes while this page is visible. This browser keeps seven days of readings.",
     "forecast_note": "The dashed line is an estimate based on measured drain and the next reported resets."
   },

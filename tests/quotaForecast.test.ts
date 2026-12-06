@@ -149,13 +149,13 @@ test('counts history saved before plan weights as weight 1', () => {
   expect(quotaTrend(series, now, 6, 1).current).toBe(75);
 });
 
-test('reads the plan weight of a Claude Max 20x credential', () => {
+test('reads the old Claude Max 20x tier as the 10x plan', () => {
   const quota: ClaudeQuotaState = {
     status: 'success',
     planType: 'plan_max20',
     windows: [{ id: 'seven-day', label: '', usedPercent: 40, resetLabel: '' }],
   };
-  expect(quotaReading('claude', 'file.json', quota, now)?.weight).toBe(20);
+  expect(quotaReading('claude', 'file.json', quota, now)?.weight).toBe(10);
 });
 
 test('projects the weighted drain of each credential', () => {
