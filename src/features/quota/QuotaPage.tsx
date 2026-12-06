@@ -30,6 +30,7 @@ import { ModelUsageSection } from './components/ModelUsageSection';
 import { QuotaHeader } from './components/QuotaHeader';
 import { QuotaCard } from './components/QuotaCard';
 import { QuotaTimeline } from './components/QuotaTimeline';
+import { QuotaTrends } from './components/QuotaTrends';
 import {
   CARD_ENTRANCE_BUDGET_MS,
   QUOTA_CARD_LAYOUT_KEY,
@@ -52,7 +53,8 @@ import {
   type QuotaFileEntry,
 } from './logic';
 import { nextRecoveryMs } from './resetSchedule';
-import { QUOTA_ADAPTERS, getQuotaSetter, type QuotaCardState } from './providers';
+import { supportsQuotaHistory } from './quotaHistory';
+import { QUOTA_ADAPTERS, getQuotaMap, getQuotaSetter, type QuotaCardState } from './providers';
 import {
   codexCreditOverageKey,
   countCodexCreditOverageKeys,
@@ -76,6 +78,7 @@ const displayNameFor = (name: string) => name;
 export function QuotaPage() {
   const { t } = useTranslation();
   const connectionStatus = useAuthStore((state) => state.connectionStatus);
+  const apiBase = useAuthStore((state) => state.apiBase);
   const resolvedTheme: ResolvedTheme = useThemeStore((state) => state.resolvedTheme);
 
   const [files, setFiles] = useState<AuthFileItem[]>([]);
@@ -338,6 +341,18 @@ export function QuotaPage() {
   );
 
   const canUseActions = !disableControls && !loading && filesGeneration === sessionGeneration;
+  const trendEntries = useMemo(
+    () => filterEntriesByTab(entries, tab).filter((entry) => supportsQuotaHistory(entry.type)),
+    [entries, tab]
+  );
+  const sampleTrends = useCallback(() => {
+    if (!canUseActions) return;
+    void loadQuota(
+      trendEntries.filter(({ type, file }) =>
+        getQuotaMap(QUOTA_ADAPTERS[type])[getQuotaCacheKey(file)]?.status !== 'loading'
+      )
+    );
+  }, [canUseActions, loadQuota, trendEntries]);
 
   /* ---------- 首屏卡片一次性级联入场 ----------
    * 首批数据渲染后立即翻转 cardsAnimated；已挂载的卡片在挂载时捕获过自己的
@@ -397,8 +412,6 @@ export function QuotaPage() {
         onRefreshPage={handleRefreshPage}
       />
 
-      {connectionStatus === 'connected' && <ModelUsageSection key={sessionGeneration} />}
-
       <section className={styles.workbench}>
         {/* 提供商导航与搜索工具栏分层，避免不同控件争夺视觉焦点。 */}
         <div className={styles.tabsRow} data-reveal>
@@ -410,6 +423,20 @@ export function QuotaPage() {
             onChange={handleTabChange}
           />
         </div>
+
+        {connectionStatus === 'connected' && (
+          <>
+            <QuotaTrends
+              key={sessionGeneration}
+              apiBase={apiBase}
+              entries={filesGeneration === sessionGeneration ? trendEntries : []}
+              theme={resolvedTheme}
+              sampling={!canUseActions || batchLoading}
+              onSample={sampleTrends}
+            />
+            <ModelUsageSection key={`usage-${sessionGeneration}`} />
+          </>
+        )}
 
         <div className={styles.toolbar}>
           <div className={styles.search}>

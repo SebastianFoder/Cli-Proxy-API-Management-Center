@@ -10,18 +10,19 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { captureQuotaCacheGeneration, commitIfQuotaCacheCurrent } from '@/stores';
+import { captureQuotaCacheGeneration, commitIfQuotaCacheCurrent, useAuthStore } from '@/stores';
 import { getStatusFromError } from '@/utils/quota';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import type { QuotaFileEntry } from '../logic';
 import { QUOTA_ADAPTERS, getQuotaSetter, type QuotaCardState } from '../providers';
 import { enrichQuotaInBackground } from '../quotaEnrichment';
+import { quotaReading, recordQuotaHistory, type QuotaReading } from '../quotaHistory';
 import type { QuotaProviderType } from '../providers/types';
 
 type BatchFetchResult = {
   name: string;
   cacheKey: string;
-} & ({ status: 'success'; data: unknown } | { status: 'error'; errorState: QuotaCardState });
+} & ({ status: 'success'; data: unknown; at: number } | { status: 'error'; errorState: QuotaCardState });
 
 export function useQuotaBatchLoader() {
   const { t } = useTranslation();
@@ -66,7 +67,7 @@ export function useQuotaBatchLoader() {
                 const cacheKey = getQuotaCacheKey(file);
                 try {
                   const data = await adapter.fetchQuota(file, t);
-                  return { name: file.name, cacheKey, status: 'success', data };
+                  return { name: file.name, cacheKey, status: 'success', data, at: Date.now() };
                 } catch (err: unknown) {
                   const message = err instanceof Error ? err.message : t('common.unknown_error');
                   return {
@@ -99,12 +100,15 @@ export function useQuotaBatchLoader() {
               });
               return nextState;
             });
+            const readings: (QuotaReading | null)[] = [];
             results.forEach((result, index) => {
               const state = committedStates.get(result.cacheKey);
               if (result.status === 'success' && state) {
+                readings.push(quotaReading(type, result.cacheKey, state, result.at));
                 void enrichQuotaInBackground(adapter, entries[index].file, result.data, state, t);
               }
             });
+            recordQuotaHistory(useAuthStore.getState().apiBase, readings);
           })
         );
       } finally {

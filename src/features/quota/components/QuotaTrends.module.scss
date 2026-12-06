@@ -1,0 +1,199 @@
+.section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-bottom: 4px;
+}
+
+.header,
+.controls,
+.toolbar,
+.control,
+.cardHeader,
+.provider,
+.legend,
+.metric {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.header,
+.cardHeader {
+  justify-content: space-between;
+}
+
+.header h2,
+.provider h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.header h2 {
+  font-size: 19px;
+}
+
+.toolbar {
+  gap: 10px 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.segments {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+
+  button {
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 5px 9px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+}
+
+.card,
+.empty {
+  margin: 0;
+  min-width: 0;
+  padding: clamp(12px, 2.2vw, 24px);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-primary);
+}
+
+.provider h3 {
+  font-size: 16px;
+}
+
+.provider span,
+.legend,
+.note,
+.chartReadout,
+.metric span,
+.empty {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.icon {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+
+.legend {
+  gap: 12px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  span::before {
+    content: '';
+    width: 16px;
+    border-top: 2px solid var(--quota-trend-color);
+  }
+
+  span + span::before {
+    border-top-style: dashed;
+  }
+}
+
+.metric {
+  align-items: baseline;
+  margin: 12px 0 4px;
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: var(--text-primary);
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+  }
+}
+
+.note {
+  margin: 0;
+}
+
+.card .note {
+  margin-bottom: 8px;
+}
+
+.chart {
+  color: var(--quota-trend-color);
+  outline-offset: 3px;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.axis {
+  fill: var(--text-secondary);
+  font-size: 11px;
+}
+
+.grid {
+  stroke: var(--border-color);
+}
+
+.reference,
+.cursor {
+  stroke: var(--text-tertiary);
+}
+
+.cursor {
+  stroke-dasharray: 3 3;
+}
+
+.line,
+.projection {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.projection {
+  opacity: 0.8;
+  stroke-dasharray: 6 5;
+}
+
+.head {
+  fill: currentColor;
+  stroke: var(--bg-primary);
+  stroke-width: 2;
+}
+
+.emptyMark {
+  fill: var(--bg-primary);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.chartReadout {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 20px;
+  font-variant-numeric: tabular-nums;
+}

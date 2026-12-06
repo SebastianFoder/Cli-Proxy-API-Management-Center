@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import {
   captureQuotaCacheGeneration,
   commitIfQuotaCacheCurrent,
+  useAuthStore,
   useNotificationStore,
 } from '@/stores';
 import { confirmResetCredit } from '../providers/codex/confirmResetCredit';
@@ -16,6 +17,7 @@ import type { AuthFileItem } from '@/types';
 import { getStatusFromError } from '@/utils/quota';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import { enrichQuotaInBackground } from '../quotaEnrichment';
+import { quotaReading, recordQuotaHistory } from '../quotaHistory';
 import { getQuotaMap, getQuotaSetter, type QuotaAdapter, type QuotaCardState } from '../providers';
 
 const getQuotaState = (adapter: QuotaAdapter, file: AuthFileItem): QuotaCardState | undefined =>
@@ -48,6 +50,9 @@ export function useQuotaActions(disableControls: boolean) {
             ...prev,
             [cacheKey]: successState,
           }));
+          recordQuotaHistory(useAuthStore.getState().apiBase, [
+            quotaReading(adapter.type, cacheKey, successState, Date.now()),
+          ]);
           void enrichQuotaInBackground(adapter, file, data, successState, t);
           showNotification(t('auth_files.quota_refresh_success', { name: file.name }), 'success');
         });
@@ -97,6 +102,9 @@ export function useQuotaActions(disableControls: boolean) {
             if (state.status === 'error') {
               showNotification(state.error ?? t('common.unknown_error'), 'warning');
             } else {
+              recordQuotaHistory(useAuthStore.getState().apiBase, [
+                quotaReading(adapter.type, cacheKey, state, Date.now()),
+              ]);
               showNotification(t('codex_quota.reset_success', { name: file.name }), 'success');
             }
           });
