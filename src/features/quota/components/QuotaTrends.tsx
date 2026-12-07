@@ -15,7 +15,7 @@ import { getAuthFileIcon, getTypeColor, getTypeLabel } from '@/features/authFile
 import { useNow } from '@/hooks/useNow';
 import type { ResolvedTheme } from '@/types';
 import { normalizeAuthIndex } from '@/utils/authIndex';
-import { getQuotaCacheKey } from '@/utils/quota/identity';
+import { getQuotaCacheKey, getQuotaDisplayName } from '@/utils/quota/identity';
 import { DAY_MS, MINUTE_MS } from '@/utils/time/durations';
 import type { QuotaTabId } from '../constants';
 import { useServerQuotaHistory } from '../hooks/useServerQuotaHistory';
@@ -31,6 +31,7 @@ import {
   type QuotaSeries,
 } from '../quotaHistory';
 import { quotaTrend, type BurnWindow } from '../quotaForecast';
+import { useTrendExclusions } from '../trendExclusions';
 import { QuotaTrendChart } from './QuotaTrendChart';
 import styles from './QuotaTrends.module.scss';
 
@@ -68,13 +69,19 @@ export function QuotaTrends({ apiBase, entries, tab, theme, sampling, onSample }
   const history = useSyncExternalStore(subscribeQuotaHistory, snapshot, emptyHistory);
   const server = useServerQuotaHistory(apiBase);
   const viewEntries = useMemo(() => filterEntriesByTab(entries, tab), [entries, tab]);
+  const exclusions = useTrendExclusions(apiBase);
+  const excludedNames = viewEntries
+    .filter(({ type, file }) => exclusions.has(quotaHistoryId(type, getQuotaCacheKey(file))))
+    .map(({ file }) => getQuotaDisplayName(file));
   const lastAttempts = useRef(new Map<string, number>());
   const now = useNow();
   const groups = useMemo(() => {
     const result = new Map<string, QuotaSeries[]>();
     viewEntries.forEach((entry) => {
       const { type, file } = entry;
-      const local = history[quotaHistoryId(type, getQuotaCacheKey(file))];
+      const id = quotaHistoryId(type, getQuotaCacheKey(file));
+      if (exclusions.has(id)) return;
+      const local = history[id];
       const persisted = server?.history[credentialIndex(entry)];
       const series = combineQuotaSeries(
         local,
@@ -88,7 +95,7 @@ export function QuotaTrends({ apiBase, entries, tab, theme, sampling, onSample }
       else result.set(key, [series]);
     });
     return [...result.entries()];
-  }, [history, now, server, viewEntries]);
+  }, [exclusions, history, now, server, viewEntries]);
 
   useEffect(() => {
     if (!server || sampling || !entries.length) return;
@@ -289,6 +296,8 @@ export function QuotaTrends({ apiBase, entries, tab, theme, sampling, onSample }
       <p className={styles.note}>
         {t(server?.enabled ? 'quota_trends.server_tracking_note' : 'quota_trends.tracking_note')}
         {groups.length > 0 && ` ${t('quota_trends.forecast_note')}`}
+        {excludedNames.length > 0 &&
+          ` ${t('quota_trends.excluded_note', { names: excludedNames.join(', ') })}`}
       </p>
     </section>
   );

@@ -1728,7 +1728,11 @@
     "insufficient": "Tahmin için aynı kota döneminde en az iki güncel ölçüm gerekir.",
     "tracking_note": "Sayfa görünürken 15 dakikada bir ölçüm yapılır. Bu tarayıcı yedi günlük ölçümü saklar.",
     "server_tracking_note": "Proxy, sayfa kapalıyken bile Claude ve Codex OAuth kotalarını 15 dakikada bir kaydeder. Desteklenen diğer kotalar sayfa görünürken güncellenir.",
-    "forecast_note": "Kesikli çizgi ölçülen tüketim ve bildirilen bir sonraki sıfırlamalara dayalı bir tahmindir."
+    "forecast_note": "Kesikli çizgi ölçülen tüketim ve bildirilen bir sonraki sıfırlamalara dayalı bir tahmindir.",
+    "counted": "Eğilimlerde",
+    "not_counted": "Eğilimlerde değil",
+    "count_hint": "Bu kimlik bilgisini toplam kalan yüzdeye ve tahmine dahil et",
+    "excluded_note": "Sayılmayanlar: {{names}}."
   },
   "quota_management": {
     "open_verification_link": "Doğrulama bağlantısını aç",

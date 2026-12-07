@@ -1721,7 +1721,11 @@
     "insufficient": "預測需要同一額度週期中的至少兩個近期讀數。",
     "tracking_note": "此頁面可見時每 15 分鐘取樣一次。此瀏覽器保留七天的讀數。",
     "server_tracking_note": "代理每 15 分鐘記錄 Claude 和 Codex OAuth 額度快照，即使此頁面已關閉。其他受支援的額度在此頁面可見時更新。",
-    "forecast_note": "虛線根據實測消耗與已回報的下次重設時間估算。"
+    "forecast_note": "虛線根據實測消耗與已回報的下次重設時間估算。",
+    "counted": "計入趨勢",
+    "not_counted": "不計入趨勢",
+    "count_hint": "將此憑證計入總剩餘百分比和預測",
+    "excluded_note": "未計入：{{names}}。"
   },
   "quota_management": {
     "open_verification_link": "開啟驗證連結",

@@ -46,6 +46,9 @@ export type QuotaCardProps = {
    */
   glance?: boolean;
   onToggleGlance?: () => void;
+  /** Counted in the quota trends; undefined hides the toggle (no trend support). */
+  inTrends?: boolean;
+  onToggleTrends?: () => void;
   /** Codex only: credentials in the panel sharing this account user's credit setting. */
   creditOverageSharedCount?: number;
   onRefresh: () => void;
@@ -62,6 +65,8 @@ export function QuotaCard(props: QuotaCardProps) {
     entranceDelayMs,
     glance,
     onToggleGlance,
+    inTrends,
+    onToggleTrends,
     creditOverageSharedCount = 1,
     onRefresh,
     onReset,
@@ -249,6 +254,18 @@ export function QuotaCard(props: QuotaCardProps) {
             >
               <IconRefreshCw size={13} className={resetting ? styles.spinning : undefined} />
               {t('codex_quota.reset_button')}
+            </button>
+          )}
+          {inTrends !== undefined && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={inTrends}
+              className={`${styles.actionPill} ${inTrends ? '' : styles.actionPillOff}`}
+              onClick={onToggleTrends}
+              title={t('quota_trends.count_hint')}
+            >
+              {t(inTrends ? 'quota_trends.counted' : 'quota_trends.not_counted')}
             </button>
           )}
           <button

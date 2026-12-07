@@ -1673,7 +1673,11 @@
     "insufficient": "Cần ít nhất hai lần đo gần đây trong cùng chu kỳ hạn mức để dự báo.",
     "tracking_note": "Lấy mẫu mỗi 15 phút khi trang hiển thị. Trình duyệt này lưu số liệu trong bảy ngày.",
     "server_tracking_note": "Proxy ghi lại hạn mức Claude và Codex OAuth mỗi 15 phút, kể cả khi trang đóng. Các hạn mức được hỗ trợ khác cập nhật khi trang hiển thị.",
-    "forecast_note": "Đường đứt nét là dự báo theo mức tiêu hao đã đo và các lần đặt lại sắp tới được báo cáo."
+    "forecast_note": "Đường đứt nét là dự báo theo mức tiêu hao đã đo và các lần đặt lại sắp tới được báo cáo.",
+    "counted": "Tính vào xu hướng",
+    "not_counted": "Không tính vào xu hướng",
+    "count_hint": "Tính thông tin xác thực này vào tổng % còn lại và dự báo",
+    "excluded_note": "Không tính: {{names}}."
   },
   "quota_management": {
     "open_verification_link": "Mở liên kết xác minh",

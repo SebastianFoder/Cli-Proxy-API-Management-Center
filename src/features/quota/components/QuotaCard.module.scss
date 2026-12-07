@@ -330,6 +330,12 @@
   }
 }
 
+.actionPillOff {
+  border-style: dashed;
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+}
+
 .spinning {
   animation: quota-card-spin 0.8s linear infinite;
 }

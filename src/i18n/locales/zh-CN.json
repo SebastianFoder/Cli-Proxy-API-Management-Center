@@ -1721,7 +1721,11 @@
     "insufficient": "预测需要同一额度窗口中的至少两个近期读数。",
     "tracking_note": "此页面可见时每 15 分钟采样一次。此浏览器保留七天的读数。",
     "server_tracking_note": "代理每 15 分钟记录 Claude 和 Codex OAuth 额度快照，页面关闭时也会继续。其他受支持的额度在此页面可见时更新。",
-    "forecast_note": "虚线根据实测消耗和已报告的下次重置时间估算。"
+    "forecast_note": "虚线根据实测消耗和已报告的下次重置时间估算。",
+    "counted": "计入趋势",
+    "not_counted": "不计入趋势",
+    "count_hint": "将此凭证计入总剩余百分比和预测",
+    "excluded_note": "未计入：{{names}}。"
   },
   "quota_management": {
     "open_verification_link": "打开验证链接",

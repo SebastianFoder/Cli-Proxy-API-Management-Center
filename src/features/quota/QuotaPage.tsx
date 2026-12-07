@@ -54,7 +54,8 @@ import {
   type QuotaFileEntry,
 } from './logic';
 import { nextRecoveryMs } from './resetSchedule';
-import { supportsQuotaHistory } from './quotaHistory';
+import { quotaHistoryId, supportsQuotaHistory } from './quotaHistory';
+import { setTrendExcluded, useTrendExclusions } from './trendExclusions';
 import { QUOTA_ADAPTERS, getQuotaMap, getQuotaSetter, type QuotaCardState } from './providers';
 import {
   codexCreditOverageKey,
@@ -378,9 +379,13 @@ export function QuotaPage() {
 
   /* ---------- 渲染 ---------- */
 
+  const trendExclusions = useTrendExclusions(apiBase);
   const cardKey = (entry: QuotaFileEntry) => `${entry.type}:${getQuotaCacheKey(entry.file)}`;
   const renderCard = (entry: QuotaFileEntry, index: number) => {
     const key = cardKey(entry);
+    const trendId = supportsQuotaHistory(entry.type)
+      ? quotaHistoryId(entry.type, getQuotaCacheKey(entry.file))
+      : null;
     return (
       <QuotaCard
         key={key}
@@ -397,6 +402,10 @@ export function QuotaPage() {
         }
         glance={layout === 'compact' ? !expandedCards.has(key) : undefined}
         onToggleGlance={() => toggleExpandedCard(key)}
+        inTrends={trendId === null ? undefined : !trendExclusions.has(trendId)}
+        onToggleTrends={() => {
+          if (trendId) setTrendExcluded(apiBase, trendId, !trendExclusions.has(trendId));
+        }}
         onRefresh={() => void refreshQuota(entry.file, QUOTA_ADAPTERS[entry.type])}
         onReset={() => resetQuota(entry.file, QUOTA_ADAPTERS[entry.type])}
       />

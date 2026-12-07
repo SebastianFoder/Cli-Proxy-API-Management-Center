@@ -1728,7 +1728,11 @@
     "insufficient": "The forecast needs two or more recent readings in the same quota window.",
     "tracking_note": "Sampling every 15 minutes while this page is visible. This browser keeps seven days of readings.",
     "server_tracking_note": "The proxy snapshots Claude and Codex OAuth quotas every 15 minutes, even with this page closed. Other supported quotas update while this page is visible.",
-    "forecast_note": "The dashed line is an estimate based on measured drain and the next reported resets."
+    "forecast_note": "The dashed line is an estimate based on measured drain and the next reported resets.",
+    "counted": "In trends",
+    "not_counted": "Not in trends",
+    "count_hint": "Count this credential in the overall % left and the projection",
+    "excluded_note": "Not counted: {{names}}."
   },
   "quota_management": {
     "open_verification_link": "Open verification link",
