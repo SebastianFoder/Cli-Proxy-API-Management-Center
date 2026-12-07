@@ -86,7 +86,10 @@ export function quotaReading(
   let periodHours: number | null;
   let planType: string | null | undefined;
   if (provider === 'claude' || provider === 'codex') {
-    planType = (quota as ClaudeQuotaState | CodexQuotaState).planType;
+    // A Team seat reports plan_team; its organization's Max tier says how big the seat is.
+    planType =
+      (provider === 'claude' ? (quota as ClaudeQuotaState).maxTier : null) ??
+      (quota as ClaudeQuotaState | CodexQuotaState).planType;
     // Account windows stay comparable and include full quotas with an idle reset timer.
     const { windows } = quota as ClaudeQuotaState | CodexQuotaState;
     const ids =

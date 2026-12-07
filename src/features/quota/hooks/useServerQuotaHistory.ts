@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { apiClient } from '@/services/api/client';
-import { fetchQuotaHistory, type ServerQuotaHistory } from '@/services/api/quotaHistory';
+import {
+  fetchQuotaHistory,
+  fetchRecorderQuotaHistory,
+  type ServerQuotaHistory,
+} from '@/services/api/quotaHistory';
 import { MINUTE_MS } from '@/utils/time/durations';
 import { EMPTY_QUOTA_HISTORY } from '../quotaHistory';
 
@@ -24,7 +28,10 @@ export function useServerQuotaHistory(apiBase: string) {
       if (loading || document.visibilityState !== 'visible') return;
       loading = true;
       try {
-        const snapshot = await fetchQuotaHistory(controller.signal);
+        // A proxy without the endpoint can have the standalone recorder next to it instead.
+        const snapshot = await fetchQuotaHistory(controller.signal).catch(() =>
+          fetchRecorderQuotaHistory(apiBase, controller.signal)
+        );
         if (isCurrent()) setResult({ apiBase, snapshot });
       } catch {
         // Keep the last server snapshot through transient failures. An older

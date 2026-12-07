@@ -220,6 +220,7 @@ export interface ClaudeQuotaState {
   observedAt?: string | null;
   stale?: boolean;
   planType?: string | null;
+  maxTier?: string | null;
   error?: string;
   errorStatus?: number;
 }

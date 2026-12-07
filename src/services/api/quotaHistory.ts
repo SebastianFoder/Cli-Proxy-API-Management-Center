@@ -8,8 +8,33 @@ export interface ServerQuotaHistory {
   tracked: string[];
 }
 
+/** The background quota recorder runs next to the proxy on this port, on the same host. */
+export const QUOTA_RECORDER_PORT = '8318';
+
 export async function fetchQuotaHistory(signal?: AbortSignal): Promise<ServerQuotaHistory> {
-  const data = await apiClient.get('/observability/usage/quota-history', { signal });
+  return parseServerQuotaHistory(
+    await apiClient.get('/observability/usage/quota-history', { signal })
+  );
+}
+
+/**
+ * The same history from the standalone recorder (scripts/quota-recorder.ts), for a proxy without
+ * the quota-history endpoint.
+ */
+export async function fetchRecorderQuotaHistory(
+  apiBase: string,
+  signal?: AbortSignal
+): Promise<ServerQuotaHistory> {
+  const url = new URL(apiBase);
+  url.port = QUOTA_RECORDER_PORT;
+  url.pathname = '/quota-history';
+  url.search = '';
+  const response = await fetch(url, { signal, cache: 'no-store' });
+  if (!response.ok) throw new Error(`Quota recorder answered HTTP ${response.status}`);
+  return parseServerQuotaHistory(await response.json());
+}
+
+export function parseServerQuotaHistory(data: unknown): ServerQuotaHistory {
   if (
     !isRecord(data) ||
     typeof data.enabled !== 'boolean' ||
@@ -48,8 +73,13 @@ export async function fetchQuotaHistory(signal?: AbortSignal): Promise<ServerQuo
       }
       return [[sample.at_ms, sample.remaining, sample.reset_at_ms]];
     });
+    // The recorder also sends the plan weight; the proxy leaves it to the browser.
+    const weight =
+      typeof raw.weight === 'number' && Number.isFinite(raw.weight) && raw.weight > 0
+        ? raw.weight
+        : undefined;
     if (samples.length) {
-      history[index] = { provider: raw.provider, periodHours: raw.period_hours, samples };
+      history[index] = { provider: raw.provider, periodHours: raw.period_hours, weight, samples };
     }
   }
   return {

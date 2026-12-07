@@ -38,6 +38,8 @@ export type ClaudeQuotaData = {
   windows: ClaudeQuotaWindow[];
   extraUsage?: ClaudeExtraUsage | null;
   planType?: string | null;
+  /** The organization's tier: 'plan_max5' or 'plan_max20', also for a Team seat. */
+  maxTier?: string | null;
   dollarWindows: ClaudeDollarWindow[];
   observedAt: string;
 };
@@ -253,14 +255,14 @@ const fetchClaudeQuota = async (file: AuthFileItem, t: TFunction): Promise<Claud
       window.id !== 'cloud-session-credits' ||
       !dollarWindows.some((balance) => balance.key === 'iguana_necktie')
   );
-  const planType =
+  const profile =
     profileResult.status === 'fulfilled' &&
     profileResult.value.statusCode >= 200 &&
     profileResult.value.statusCode < 300
-      ? resolveClaudePlanType(
-          parseClaudeProfilePayload(profileResult.value.body ?? profileResult.value.bodyText)
-        )
+      ? parseClaudeProfilePayload(profileResult.value.body ?? profileResult.value.bodyText)
       : null;
+  const planType = resolveClaudePlanType(profile);
+  const maxTier = profile ? resolveClaudeMaxTier(profile) : null;
 
   return {
     windows,
@@ -268,6 +270,7 @@ const fetchClaudeQuota = async (file: AuthFileItem, t: TFunction): Promise<Claud
     dollarWindows,
     observedAt: new Date().toISOString(),
     planType,
+    maxTier,
   };
 };
 
@@ -284,6 +287,7 @@ export const CLAUDE_CONFIG: QuotaProviderData<ClaudeQuotaState, ClaudeQuotaData>
     windows: data.windows,
     extraUsage: data.extraUsage,
     planType: data.planType,
+    maxTier: data.maxTier,
     dollarWindows: data.dollarWindows,
     observedAt: data.observedAt,
     stale: false,

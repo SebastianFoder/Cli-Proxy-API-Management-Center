@@ -10,6 +10,7 @@ import {
   type QuotaReading,
   type QuotaSeries,
 } from '@/features/quota/quotaHistory';
+import { parseServerQuotaHistory } from '@/services/api/quotaHistory';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from '@/utils/time/durations';
 import type { ClaudeQuotaState } from '@/types';
 
@@ -207,4 +208,25 @@ test('projects the weighted drain of each credential', () => {
     [3, 1]
   );
   expect(points.at(-1)?.value).toBe(100);
+});
+
+test('reads the plan weight the standalone recorder sends with its history', () => {
+  const parsed = parseServerQuotaHistory({
+    enabled: true,
+    tracked: ['abc'],
+    history: {
+      abc: {
+        provider: 'claude',
+        period_hours: 168,
+        weight: 10,
+        samples: [{ at_ms: now, remaining: 88, reset_at_ms: now + DAY_MS }],
+      },
+    },
+  });
+  expect(parsed.history.abc).toEqual({
+    provider: 'claude',
+    periodHours: 168,
+    weight: 10,
+    samples: [[now, 88, now + DAY_MS]],
+  });
 });
