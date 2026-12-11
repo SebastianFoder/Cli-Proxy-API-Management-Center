@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEve
 import { useTranslation } from 'react-i18next';
 import { DAY_MS } from '@/utils/time/durations';
 import type { TrendPoint } from '../quotaForecast';
+import { curveThrough, keyReadings, trendRuns } from '../trendCurve';
 import styles from './QuotaTrends.module.scss';
 
 type Props = {
@@ -84,20 +85,16 @@ export function QuotaTrendChart({
     drain
       ? t('quota_trends.rate_unit', { value: number.format(value) })
       : `${number.format(value)}%`;
-  const historicalLine = lineFor(history, x, y);
-  const area = history.reduce<{ commands: string[]; first?: TrendPoint; last?: TrendPoint }>(
-    (fill, point) => {
-      if (point.value === null) {
-        if (fill.last) fill.commands.push(`L${x(fill.last.at)} ${bottom}Z`);
-        return { commands: fill.commands };
-      }
-      if (!fill.first) fill.commands.push(`M${x(point.at)} ${bottom}`);
-      fill.commands.push(`L${x(point.at)} ${y(point.value)}`);
-      return { commands: fill.commands, first: fill.first ?? point, last: point };
-    },
-    { commands: [] }
+  const runs = trendRuns(history).map((run) =>
+    keyReadings(run).map(({ at, value }) => ({ x: x(at), y: y(value) }))
   );
-  if (area.last) area.commands.push(`L${x(area.last.at)} ${bottom}Z`);
+  const historicalLine = runs.map((run) => curveThrough(run)).join(' ');
+  const area = runs
+    .map(
+      (run) =>
+        `M${run[0].x} ${bottom} ${curveThrough(run, 'L')} L${run[run.length - 1].x} ${bottom}Z`
+    )
+    .join(' ');
 
   const onMove = (event: PointerEvent<SVGSVGElement>) => {
     if (!plotted.length) return;
@@ -169,7 +166,7 @@ export function QuotaTrendChart({
             </text>
           </g>
         ))}
-        <path className={styles.area} d={area.commands.join(' ')} fill={`url(#${gradient})`} />
+        <path className={styles.area} d={area} fill={`url(#${gradient})`} />
         <path className={styles.line} d={historicalLine} />
         <path className={styles.projection} d={lineFor(projection, x, y)} />
         <line
