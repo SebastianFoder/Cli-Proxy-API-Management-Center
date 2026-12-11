@@ -1,8 +1,16 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { DAY_MS } from '@/utils/time/durations';
 import type { TrendPoint } from '../quotaForecast';
-import { curveThrough, keyReadings, trendRuns } from '../trendCurve';
+import { curveThrough, smoothRun, trendRuns } from '../trendCurve';
 import styles from './QuotaTrends.module.scss';
 
 type Props = {
@@ -85,9 +93,13 @@ export function QuotaTrendChart({
     drain
       ? t('quota_trends.rate_unit', { value: number.format(value) })
       : `${number.format(value)}%`;
-  const runs = trendRuns(history).map((run) =>
-    keyReadings(run).map(({ at, value }) => ({ x: x(at), y: y(value) }))
+  // Smooth over about 1/60 of the visible span (close to 3 hours on a week) on each side.
+  // Memoised, because hovering re-renders the chart on every pointer move.
+  const smoothed = useMemo(
+    () => trendRuns(history).map((run) => smoothRun(run, (end - start) / 60, !drain)),
+    [history, start, end, drain]
   );
+  const runs = smoothed.map((run) => run.map(({ at, value }) => ({ x: x(at), y: y(value) })));
   const historicalLine = runs.map((run) => curveThrough(run)).join(' ');
   const area = runs
     .map(

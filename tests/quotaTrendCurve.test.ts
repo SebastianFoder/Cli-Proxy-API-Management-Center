@@ -1,20 +1,24 @@
 import { expect, test } from 'bun:test';
-import { curveThrough, keyReadings, trendRuns } from '@/features/quota/trendCurve';
+import { curveThrough, smoothRun, trendRuns } from '@/features/quota/trendCurve';
 import { HOUR_MS, MINUTE_MS } from '@/utils/time/durations';
 
 const every15 = (values: number[]) =>
   values.map((value, index) => ({ at: index * 15 * MINUTE_MS, value }));
 
-test('a staircase of short steps keeps only the start of each step', () => {
-  const kept = keyReadings(every15([80, 80, 79, 79, 78, 78]));
-  expect(kept.map((reading) => reading.value)).toEqual([80, 79, 78, 78]);
+test('a staircase of 1% steps smooths into a steady decline, up to the newest reading', () => {
+  const run = every15([80, 80, 80, 80, 79, 79, 79, 79, 78, 78, 78, 78, 77]);
+  const values = smoothRun(run, HOUR_MS, true).map((reading) => reading.value);
+  values.slice(1).forEach((value, index) => expect(value).toBeLessThan(values[index]));
+  values.forEach((value) => expect(value).toBeGreaterThanOrEqual(77));
 });
 
-test('a level held for an hour keeps its last reading, so a reset after it stays steep', () => {
-  const run = every15([35, 35, 35, 35, 35, 85]);
-  const kept = keyReadings(run);
-  expect(kept).toEqual([run[0], run[4], run[5]]);
-  expect(run[4].at - run[0].at).toBe(HOUR_MS);
+test('a reset stays a jump, and the smoothing never leaves the measured range', () => {
+  const values = smoothRun(every15([40, 39, 38, 37, 36, 35, 85, 85, 84, 84]), HOUR_MS, true).map(
+    (reading) => reading.value
+  );
+  expect(values[6] - values[5]).toBe(50);
+  values.slice(0, 6).forEach((value) => expect(value).toBeLessThanOrEqual(40));
+  values.slice(6).forEach((value) => expect(value).toBeGreaterThanOrEqual(84));
 });
 
 test('gaps split the series into separate runs', () => {

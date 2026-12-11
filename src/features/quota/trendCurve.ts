@@ -1,11 +1,10 @@
-import { HOUR_MS } from '@/utils/time/durations';
 import type { TrendPoint } from './quotaForecast';
 
 type Reading = { at: number; value: number };
 type ScreenPoint = { x: number; y: number };
 
-// A level that holds at least this long stays flat on the chart; shorter steps become a slope.
-const HOLD_MS = HOUR_MS;
+// A rise of this many points between two readings is a reset; the average never crosses it.
+const RESET_RISE = 2;
 
 /** Splits a series into the runs between gaps (null values). */
 export function trendRuns(points: TrendPoint[]): Reading[][] {
@@ -18,27 +17,50 @@ export function trendRuns(points: TrendPoint[]): Reading[][] {
 }
 
 /**
- * Keeps the readings that shape the curve: both ends, the first reading of each new level,
- * and the last reading of a level that held for HOLD_MS or longer. The repeated readings of a
- * short level are dropped, so a staircase of 1% steps draws as one slope, while a long pause
- * stays flat and a reset stays steep.
+ * Smooths a run with a local line fit (LOESS-style): each reading becomes the value at its time
+ * of a straight line fitted to the readings within `windowMs` on each side, weighted by a
+ * triangle. A fitted line, unlike a plain average, does not lag at the ends, so the newest
+ * reading is smoothed too, and a straight decline is left as it is. The result is clamped to the
+ * readings in the window, so it never shows more or less than was measured. With
+ * `breakOnReset`, a rise of RESET_RISE or more starts a new piece, so a reset stays a jump
+ * instead of being smoothed into a slope.
  */
-export function keyReadings(run: Reading[]): Reading[] {
-  const kept: Reading[] = [];
+export function smoothRun(run: Reading[], windowMs: number, breakOnReset: boolean): Reading[] {
+  const pieces: Reading[][] = [];
   run.forEach((reading, index) => {
     const previous = run[index - 1];
-    const next = run[index + 1];
-    const levelStart = kept[kept.length - 1];
-    if (
-      !previous ||
-      !next ||
-      reading.value !== previous.value ||
-      (next.value !== reading.value && reading.at - levelStart.at >= HOLD_MS)
-    ) {
-      kept.push(reading);
+    if (!previous || (breakOnReset && reading.value - previous.value >= RESET_RISE)) {
+      pieces.push([]);
     }
+    pieces[pieces.length - 1].push(reading);
   });
-  return kept;
+  return pieces.flatMap((piece) =>
+    piece.map((reading) => {
+      const near = piece
+        .map(({ at, value }) => ({
+          offset: at - reading.at,
+          value,
+          weight: 1 - Math.abs(at - reading.at) / windowMs,
+        }))
+        .filter(({ weight }) => weight > 0);
+      const total = near.reduce((sum, { weight }) => sum + weight, 0);
+      const meanOffset = near.reduce((sum, n) => sum + n.weight * n.offset, 0) / total;
+      const meanValue = near.reduce((sum, n) => sum + n.weight * n.value, 0) / total;
+      const spread = near.reduce((sum, n) => sum + n.weight * (n.offset - meanOffset) ** 2, 0);
+      const slope = spread
+        ? near.reduce(
+            (sum, n) => sum + n.weight * (n.offset - meanOffset) * (n.value - meanValue),
+            0
+          ) / spread
+        : 0;
+      const values = near.map(({ value }) => value);
+      const fitted = meanValue - slope * meanOffset;
+      return {
+        at: reading.at,
+        value: Math.min(Math.max(fitted, Math.min(...values)), Math.max(...values)),
+      };
+    })
+  );
 }
 
 const round = (value: number) => Math.round(value * 100) / 100;
